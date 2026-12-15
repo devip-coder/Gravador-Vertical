@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gravador Vertical</title>
+  <meta name="theme-color" content="#0b0b0f">
+  <meta name="description" content="Grave a tela e tire prints em 9:16 para TikTok, Reels e Shorts.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="idle" data-mode="frame">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Gravador Vertical</span>
+      <span class="brand-sub">9:16 · TikTok · Reels · Shorts</span>
+    </div>
+    <div class="top-actions">
+      <button id="installBtn" class="ghost" hidden>Instalar app</button>
+      <div class="user-box" id="userBox" hidden>
+        <span class="user-name" id="userName"></span>
+        <button id="logoutBtn" class="ghost small" title="Sair da conta">Sair</button>
+        <button id="deleteBtn" class="link danger" title="Apaga sua conta e seus dados do banco">Excluir conta</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <section class="panel screen-panel">
+      <div class="panel-head">
+        <h2>Sua tela</h2>
+        <span class="hint" id="stageHint"></span>
+        <button id="changeBtn" class="ghost small" hidden>Trocar tela</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="empty" id="emptyState">
+          <button id="pickBtn" class="primary big">Escolher tela</button>
+          <p>Na janela do navegador, escolha <b>Tela inteira</b> e marque
+            <b>Compartilhar áudio do sistema</b> para gravar o som do PC.</p>
+        </div>
+        <div class="screen-wrap" id="screenWrap" hidden>
+          <video id="screenVideo" muted playsinline></video>
+          <div class="frame-box" id="frameBox" title="Arraste para mover · cantos ou roda do mouse para redimensionar · duplo clique para centralizar">
+            <span class="frame-size" id="frameSize"></span>
+            <i data-corner="nw"></i><i data-corner="ne"></i><i data-corner="sw"></i><i data-corner="se"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel result-panel">
+      <div class="panel-head">
+        <h2>Resultado</h2>
+        <span class="hint">1080 × 1920</span>
+      </div>
+      <div class="result-body" id="resultBody">
+        <div class="phone" id="phone">
+          <video id="outVideo" muted playsinline></video>
+          <div class="phone-empty">A prévia aparece aqui</div>
+          <div class="rec-badge" id="recBadge"><span></span><b id="recBadgeText">REC</b></div>
+          <div class="countdown" id="countdown"></div>
+          <div class="flash" id="flash"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <div class="group">
+      <span class="label">Modo</span>
+      <div class="seg">
+        <button data-mode="frame" title="Grava só a área dentro da moldura">Moldura 9:16</button>
+        <button data-mode="blur" title="Tela inteira no meio, com fundo desfocado">Tela + desfoque</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="label">FPS</span>
+      <div class="seg">
+        <button data-fps="30">30</button>
+        <button data-fps="60">60</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="label">Limite</span>
+      <select id="limitSelect">
+        <option value="0">Sem limite</option>
+        <option value="15">15 s</option>
+        <option value="60">60 s</option>
+        <option value="180">3 min</option>
+      </select>
+    </div>
+    <div class="group">
+      <span class="label">Áudio</span>
+      <button class="toggle" id="micToggle" aria-pressed="false">Microfone<span class="meter"><span id="micMeter"></span></span></button>
+      <button class="toggle" id="sysToggle" aria-pressed="false">Som do PC</button>
+    </div>
+
+    <div class="actions">
+      <span class="timer" id="timer">00:00</span>
+      <button id="snapBtn" class="icon-btn" title="Tirar print (S)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></svg>
+        Print
+      </button>
+      <button id="pauseBtn" class="icon-btn" title="Pausar / continuar (P)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true" id="pauseIcon"><path d="M8 5v14M16 5v14"/></svg>
+        <span id="pauseLabel">Pausar</span>
+      </button>
+      <button id="recBtn" class="rec-btn" title="Gravar / parar (R)" disabled>
+        <span class="dot"></span><span id="recLabel">Gravar</span>
+      </button>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <div class="unsupported" id="unsupported" hidden>
+    <div>
+      <h2>Navegador não suportado</h2>
+      <p>Abra o Gravador Vertical no <b>Google Chrome</b> ou no <b>Microsoft Edge</b> (versão recente).</p>
+    </div>
+  </div>
+
+  <div class="auth" id="authScreen" data-view="loading">
+    <form class="auth-card" id="authForm" novalidate>
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Gravador Vertical</span></div>
+      <h1 id="authTitle">Gravador Vertical</h1>
+      <p class="auth-sub" id="authSub">Carregando…</p>
+      <label class="field" id="nameField" hidden>
+        <span>Nome</span>
+        <input id="authName" name="name" autocomplete="name" maxlength="80">
+      </label>
+      <label class="field" id="emailField" hidden>
+        <span>E-mail</span>
+        <input id="authEmail" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false">
+      </label>
+      <label class="field" id="passField" hidden>
+        <span>Senha <small id="passHint"></small></span>
+        <input id="authPassword" name="password" type="password" autocomplete="current-password">
+      </label>
+      <button type="button" class="link forgot" id="forgotBtn" hidden>Esqueci minha senha</button>
+      <p class="auth-msg" id="authMsg" role="alert" hidden></p>
+      <p class="privacy-note" id="privacyNote" hidden>
+        Guardamos só seu <b>nome</b> e <b>e-mail</b>, para o login. Seus vídeos e prints não saem do seu computador.
+        Você pode excluir sua conta quando quiser. <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>
+      </p>
+      <button class="primary" id="authSubmit" type="submit" hidden></button>
+      <p class="auth-switch" id="authSwitch" hidden><span id="switchText"></span> <button type="button" class="link" id="switchBtn"></button></p>
+    </form>
+  </div>
+
+  <script src="auth.js" type="module"></script>
+</body>
+</html>
